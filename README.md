@@ -2,6 +2,14 @@
 
 M5Stack Paper S3（ESP32-S3，4.7" 墨水屏 540×960 竖屏）上的一套固件：一个首页，加上一个个小应用。
 
+<p align="center">
+  <img src="screenshots/reader.png" width="32%" alt="微信读书统计">
+  <img src="screenshots/calendar.png" width="32%" alt="日历日视图">
+  <img src="screenshots/weather.png" width="32%" alt="天气预报">
+  <br>
+  <sub>阅读统计、日历与天气（示例数据）</sub>
+</p>
+
 功能**逐个往里加**：每加一个功能，就重新编译、烧录一次。SD 卡里的东西和存档（功德、番茄数等）不受影响。
 
 ## 现在有什么（v0.12）
@@ -70,11 +78,11 @@ Token、日历、提醒、天气、微信读书的数据来自 AI Passport 工�
 
 ## 编译与烧录
 
-先激活 ESP-IDF 5.5.3。以下补丁仅需在全新克隆后应用一次。请在可信局域网使用[配套 Mac 服务](https://github.com/paulzheng116/ai-passport-launcher/blob/main/tools/passport_bridge.py)，接口允许读取日历和修改提醒。
+先激活 ESP-IDF 5.5.3。以下补丁仅需在全新克隆后应用一次。请在可信局域网使用[配套 Mac 服务](https://github.com/paulzheng116/PaulZs-AI-Passport-Launcher/blob/main/tools/passport_bridge.py)，接口允许读取日历和修改提醒。
 
 ```bash
-git clone --recurse-submodules https://github.com/paulzheng116/papers3.git
-cd papers3
+git clone --recurse-submodules https://github.com/paulzheng116/PaulZs-PaperS3.git
+cd PaulZs-PaperS3
 git -C components/M5GFX apply ../../tools/m5gfx-epd.patch
 idf.py build
 idf.py -p /dev/cu.usbmodemXXXX flash
