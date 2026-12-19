@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """把首页像素图标（tools/home_icons.json）生成 main/apps/home_icons.h。
 
-home_icons.json 来自 Figma「Paper S3 · 首页像素图标」页的 12 个组件（「锁」是 v0.12 锁屏加的，还没进 Figma）：每个图标 32 行，
-每行 8 位十六进制（最高位 = 最左像素，1 = 黑）。在 Figma 里改了像素后，读回 json 再跑：
+home_icons.json  中每个图标 32 行，
+每行 8 位十六进制（最高位 = 最左像素，1 = 黑）。修改 json 后运行：
   python3 tools/gen_home_icons.py
 """
 import json
@@ -13,22 +13,12 @@ SRC = os.path.join(ROOT, 'tools', 'home_icons.json')
 OUT = os.path.join(ROOT, 'main', 'apps', 'home_icons.h')
 
 NAMES = [('读书', 'READ'), ('Token', 'TOKEN'), ('日历', 'CAL'), ('提醒', 'REMIND'), ('日签', 'CARD'),
-         ('吃什么', 'EAT'), ('木鱼', 'MUYU'), ('摇骰子', 'DICE'), ('番茄钟', 'POMODORO'), ('天气', 'WEATHER'),
+         ('番茄钟', 'POMODORO'), ('天气', 'WEATHER'),
          ('数独', 'SUDOKU'), ('手冲台', 'BREW'), ('锁', 'LOCK')]
 
-# 日历图标上的日期用 5×7 点阵、放大 2 倍画（每天由固件画当天日期）
-D57 = {
-    '0': ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
-    '1': ['..#..', '.##..', '..#..', '..#..', '..#..', '..#..', '.###.'],
-    '2': ['.###.', '#...#', '....#', '...#.', '..#..', '.#...', '#####'],
-    '3': ['####.', '....#', '....#', '.###.', '....#', '....#', '####.'],
-    '4': ['...#.', '..##.', '.#.#.', '#..#.', '#####', '...#.', '...#.'],
-    '5': ['#####', '#....', '####.', '....#', '....#', '#...#', '.###.'],
-    '6': ['..##.', '.#...', '#....', '####.', '#...#', '#...#', '.###.'],
-    '7': ['#####', '....#', '...#.', '..#..', '.#...', '.#...', '.#...'],
-    '8': ['.###.', '#...#', '#...#', '.###.', '#...#', '#...#', '.###.'],
-    '9': ['.###.', '#...#', '#...#', '.####', '....#', '...#.', '.##..'],
-}
+# 日期数字的横竖笔画与日历边框等粗，空隙略窄。
+D35 = ['75557', '26227', '71747', '71717', '55711',
+       '74717', '74757', '71111', '75757', '75717']
 
 
 def main():
@@ -54,12 +44,10 @@ def main():
             lines.append('    ' + ', '.join(rows[i:i + 8]) + ',')
         lines.append('};')
         lines.append('')
-    lines.append('// 日历日期数字：5×7 点阵，每行低 5 位（bit4 = 最左）。画在图标 (CAL_DIGIT_X, CAL_DIGIT_Y) 起，放大 2 倍。')
-    lines.append('constexpr int CAL_DIGIT_Y = 13;')
-    lines.append('inline constexpr uint8_t DIGIT57[10][7] = {')
-    for d in '0123456789':
-        vals = ['0x%02x' % int(r.replace('#', '1').replace('.', '0'), 2) for r in D57[d]]
-        lines.append('    {' + ', '.join(vals) + '},')
+    lines.append('// 日期数字每行低 3 位，bit2 为最左列。')
+    lines.append('inline constexpr uint8_t DIGIT35[10][5] = {')
+    for rows in D35:
+        lines.append('    {' + ', '.join(rows) + '},')
     lines.append('};')
     lines.append('')
     lines.append('}  // namespace icons')

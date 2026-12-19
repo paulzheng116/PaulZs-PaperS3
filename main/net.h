@@ -9,7 +9,7 @@
 namespace net {
 
 void init();  // 开机调一次：时区、用 RTC 设系统时间、读已存的 Wi-Fi
-void loop();  // 每轮主循环调一次：没人用时关 Wi-Fi、对时后写回 RTC
+bool loop(bool locked);  // 锁屏时同步完成即关 Wi-Fi，返回是否可休眠
 
 enum class Link { Off, Connecting, Up, Failed };
 Link link();

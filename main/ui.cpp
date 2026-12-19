@@ -210,6 +210,38 @@ void text(const char* s, int x, int y, Size size, uint32_t fg, uint32_t bg, text
     });
 }
 
+void clockTime(int minute, int x, int top, int previous)
+{
+    if (minute < 0 || minute >= 1440) return;
+    char buf[12], old[12];
+    snprintf(buf, sizeof(buf), "%02d:%02d", minute / 60, minute % 60);
+    if (previous >= 0) snprintf(old, sizeof(old), "%02d:%02d", previous / 60, previous % 60);
+    // assets/DinkieBitmap-9pxDemo.ttf 的原始数字点阵，每行低 4 位。
+    // Demo 不含冒号，用两个同笔宽的方点补齐，保持 5 格等宽字距。
+    static constexpr uint8_t digits[10][7] = {
+        {6, 9, 9, 9, 9, 9, 6}, {2, 6, 2, 2, 2, 2, 2},
+        {6, 9, 1, 2, 4, 8, 15}, {6, 9, 1, 6, 1, 9, 6},
+        {2, 4, 5, 9, 9, 15, 1}, {15, 8, 14, 1, 1, 9, 6},
+        {6, 8, 14, 9, 9, 9, 6}, {15, 1, 2, 2, 4, 4, 4},
+        {6, 9, 9, 6, 9, 9, 6}, {6, 9, 9, 7, 1, 9, 6},
+    };
+    constexpr int dot = CLOCK_DOT;
+    for (const char* c = buf; *c; ++c, x += 5 * dot) {
+        if (previous >= 0 && *c == old[c - buf]) continue;
+        if (previous >= 0) d().fillRect(x, top, 4 * dot, 7 * dot, WHITE);
+        if (*c == ':') {
+            for (int r : {2, 4})
+                ui::d().fillRect(x + 3 * dot / 2, top + r * dot, dot, dot, ui::BLACK);
+        } else if (*c >= '0' && *c <= '9') {
+            const auto& rows = digits[*c - '0'];
+            for (int r = 0; r < 7; ++r)
+                for (int col = 0; col < 4; ++col)
+                    if (rows[r] & (8 >> col))
+                        ui::d().fillRect(x + col * dot, top + r * dot, dot, dot, ui::BLACK);
+        }
+    }
+}
+
 void number(const char* s, int x, int y, float scale, uint32_t fg, uint32_t bg, textdatum_t datum)
 {
     d().setFont(&fonts::FreeSansBold24pt7b);

@@ -1,5 +1,8 @@
 file(GLOB APP_SRCS "apps/*.cpp")
 
+# 保留源文件，精简版固件不编入这三个应用
+list(FILTER APP_SRCS EXCLUDE REGEX "/(dice|eat|muyu)[.]cpp$")
+
 idf_component_register(
     SRCS "main.cpp" "hal.cpp" "ui.cpp" "debug.cpp" "bookfont.cpp" "net.cpp" ${APP_SRCS}
     INCLUDE_DIRS "." "apps"

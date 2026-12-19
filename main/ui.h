@@ -40,6 +40,9 @@ void text(const char* s, int x, int y, Size size, uint32_t fg = BLACK, uint32_t 
 int wrap(const char* s, Size size, int max_w, char lines[][96], int max_lines);
 // 放不下就截断加「…」（按 UTF-8 字符截），结果写进 out
 const char* fit(const char* s, Size size, int max_w, char* out, int out_len);
+// 当天第几分钟。白底首次绘制传 -1，局刷时只更新变化的数字。
+constexpr int CLOCK_DOT = 11, CLOCK_WIDTH = 24 * CLOCK_DOT;
+void clockTime(int minute, int x, int top, int previous);
 // 大号数字（时间、点数）：用平滑的 Sans 字体
 void number(const char* s, int x, int y, float scale, uint32_t fg = BLACK, uint32_t bg = WHITE,
             textdatum_t datum = top_left);

@@ -21,6 +21,7 @@ public:
     {
         ui::pageBegin();
         ui::header("硬件自检");
+        ui::text("v0.12", ui::W - 32, 130, ui::Size::S24, ui::MID, ui::WHITE, top_right);
         for (int i = 0; i < R_COUNT; i++) {
             ui::text(LABELS[i], LABEL_X, rowY(i), ui::Size::S24, ui::MID);
             ui::d().fillRect(LABEL_X, rowY(i) + ROW_H - 26, ui::W - 64, 1, ui::PALE);

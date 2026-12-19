@@ -1,5 +1,6 @@
 // 应用框架：每个功能是一个 App，首页也是。以后加功能 = 新建一个 App 子类 + 在首页登记。
 #pragma once
+#include <cstdint>
 
 struct App {
     virtual ~App() = default;
@@ -19,12 +20,9 @@ void appHome();
 
 // 各应用实例（apps/*.cpp）
 App* homeApp();
-App* diceApp();
 App* sysCheckApp();
 App* placeholderApp(const char* name);
-App* muyuApp();
 App* pomodoroApp();
-App* eatApp();
 App* cardApp();
 App* sudokuApp();
 App* brewApp();
@@ -43,8 +41,7 @@ bool lockSwallow(App* next);
 // 锁屏壁纸画到 (x, y)：div = 1 原大 540×720，3 = 缩成 180×240；没有壁纸返回 false
 bool wallpaperDraw(int x, int y, int div);
 
-// 首页格子上的一行小字（如「功德 1,024」），没有就返回 nullptr
-const char* muyuGlance();
+// 首页格子上的一行小字，没有就返回 nullptr
 const char* pomodoroGlance();
 const char* readGlance();
 
@@ -69,3 +66,4 @@ int tokenVersion();
 
 // 番茄钟在任何页面都要计时，到点时把它叫到前台
 void pomodoroTick();
+uint32_t pomodoroSleepMs(uint32_t limit);

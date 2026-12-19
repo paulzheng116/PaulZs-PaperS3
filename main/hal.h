@@ -36,6 +36,7 @@ struct Note {
     uint16_t freq;
     uint16_t ms;
 };
+bool playingNotes();
 void playNotes(const Note* notes, int count);
 void chimeDone();  // 完成提示（番茄、手冲、数独通关）
 

@@ -380,7 +380,7 @@ void init()
     xTaskCreatePinnedToCore(worker, "net", 8192, nullptr, 4, nullptr, 0);
 }
 
-void loop()
+bool loop(bool locked)
 {
     if (s_rtc_pending) {
         s_rtc_pending = false;
@@ -391,9 +391,9 @@ void loop()
         ESP_LOGI(TAG, "RTC 已校准：%04d-%02d-%02d %02d:%02d", t.tm_year + 1900, t.tm_mon + 1, t.tm_mday,
                  t.tm_hour, t.tm_min);
     }
-    if (s_started && !s_inflight && !s_scanning && uxQueueMessagesWaiting(s_queue) == 0 &&
-        hal::now() - s_last_use > IDLE_OFF_MS)
-        wifiStop();
+    if (s_inflight || s_scanning || uxQueueMessagesWaiting(s_queue)) return false;
+    if (s_started && (locked || hal::now() - s_last_use > IDLE_OFF_MS)) wifiStop();
+    return !s_started;
 }
 
 Link link() { return s_link; }

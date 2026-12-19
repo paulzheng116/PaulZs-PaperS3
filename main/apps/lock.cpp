@@ -1,5 +1,5 @@
 // 锁屏：首页右上角的锁点一下，或停在首页 3 分钟没碰，就进来。
-// 顶上 240 高留白放时间日期（每分钟局刷），下面 540×720 是壁纸（首页「壁纸 >」上传，没有就画默认样子），
+// 顶上 240 高留白放时间日期（每分钟局刷），下面 540×720 是壁纸（首页右下角的壁纸图标上传，没有就画默认样子），
 // 底下滑轨压在壁纸上。
 // 只认一种解锁：按住滑轨左端的圆钮、一路拖到右端。中途松手、出轨、两指以上、触摸点乱跳都作废，
 // 口袋里乱按、布料蹭过去都解不开。锁着时番茄钟到点不跳出来（照样响），解锁后再去番茄钟。
@@ -41,26 +41,35 @@ public:
 
     void onEnter() override
     {
+        _checkDelay = 1000;
+        _lastCheck = hal::now();
         _engaged = true;
         _drag = false;
         _knob = KNOB_X0;
         _was = true;  // 进来时手指可能还按着（点锁图标那一下）：先等松开
         ui::pageBegin();
         if (!wallpaperDraw(0, TOP, 1)) drawDefault();
-        drawClock();
+        _last_min = _lastDate = -1;
+        drawClock(M5.Rtc.getDateTime());
         drawTrack(KNOB_X0, true);
         ui::pageEnd();
     }
 
     void onLoop() override
     {
-        auto t = M5.Rtc.getTime();
-        if (t.minutes != _last_min && !_drag) {
-            ui::partBegin(epd_mode_t::epd_fast);  // 留白里只有黑字白底
-            drawClock();
+        gesture();
+        if (!_engaged || _drag || hal::now() - _lastCheck < _checkDelay) return;
+        _lastCheck = hal::now();
+        m5::rtc_datetime_t dt;
+        _checkDelay = 1000;
+        if (!M5.Rtc.getDateTime(&dt)) return;
+        // 距整分还早时跳过 I²C 读取，最后一秒再复查。
+        if (dt.time.seconds >= 0 && dt.time.seconds < 58) _checkDelay = (59 - dt.time.seconds) * 1000u;
+        if (dt.time.hours * 60 + dt.time.minutes != _last_min || dt.date.month * 100 + dt.date.date != _lastDate) {
+            ui::partBegin(epd_mode_t::epd_fast);
+            drawClock(dt);
             ui::partEnd();
         }
-        gesture();
     }
 
     // 锁着时别的页面要出来：记下，解锁后再去
@@ -72,9 +81,10 @@ public:
     }
 
 private:
+    uint32_t _lastCheck = 0, _checkDelay = 1000;
     bool _engaged = false;
     App* _after = nullptr;
-    int _last_min = -1;
+    int _last_min = -1, _lastDate = -1;
     // 拖动状态
     bool _drag = false, _was = false;
     int _grab_dx = 0, _lx = 0, _knob = KNOB_X0;
@@ -143,14 +153,16 @@ private:
         appOpen(next);
     }
 
-    void drawClock()
+    void drawClock(const m5::rtc_datetime_t& dt)
     {
-        auto dt = M5.Rtc.getDateTime();
-        _last_min = dt.time.minutes;
-        ui::d().fillRect(0, 0, ui::W, TOP, ui::WHITE);
+        int minute = dt.time.hours * 60 + dt.time.minutes;
+        ui::clockTime(minute, (ui::W - ui::CLOCK_WIDTH) / 2, 56, _last_min);
+        _last_min = minute;
+        int date = dt.date.month * 100 + dt.date.date;
+        if (date == _lastDate) return;
+        if (_lastDate >= 0) ui::d().fillRect(0, 160, ui::W, 48, ui::WHITE);
+        _lastDate = date;
         char buf[48];
-        snprintf(buf, sizeof(buf), "%02d:%02d", dt.time.hours, dt.time.minutes);
-        ui::number(buf, ui::W / 2, 52, 2.2f, ui::BLACK, ui::WHITE, top_center);
         snprintf(buf, sizeof(buf), "%d月%d日 周%s", dt.date.month, dt.date.date, WEEK[dt.date.weekDay % 7]);
         ui::text(buf, ui::W / 2, 164, ui::Size::S32, ui::BLACK, ui::WHITE, top_center);
     }
@@ -187,7 +199,7 @@ private:
                 ui::d().fillRect(x + c0 * s, y + r * s, (c - c0) * s, s, ui::BLACK);
             }
         }
-        ui::text("在首页「壁纸 >」里换一张图", ui::W / 2, y + size + 40, ui::Size::S24, ui::gray(7), ui::WHITE, top_center);
+        ui::text("点首页右下角的图片图标换壁纸", ui::W / 2, y + size + 40, ui::Size::S24, ui::gray(7), ui::WHITE, top_center);
     }
 };
 

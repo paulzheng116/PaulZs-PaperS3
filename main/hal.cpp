@@ -179,6 +179,8 @@ void loop()
     s_note_until = now() + n.ms;
 }
 
+bool playingNotes() { return s_notes || M5.Speaker.isPlaying(); }
+
 void playNotes(const Note* notes, int count)
 {
     s_notes = notes;

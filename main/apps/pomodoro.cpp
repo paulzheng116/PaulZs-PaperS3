@@ -249,6 +249,13 @@ const char* pomodoroGlance()
     return s_glance;
 }
 
+uint32_t pomodoroSleepMs(uint32_t limit)
+{
+    if (P.st != St::Focus) return limit;
+    const uint32_t remaining = remainMs();
+    return remaining < limit ? remaining : limit;
+}
+
 void pomodoroTick()
 {
     if (P.st != St::Focus || remainMs() > 0) return;
