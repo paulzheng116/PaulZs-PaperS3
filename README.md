@@ -66,7 +66,7 @@ Token、日历、提醒、天气、微信读书的数据来自 AI Passport 工�
 
 锁屏在 `main/apps/lock.cpp`，壁纸页和它的网页服务在 `main/apps/wallpaper.cpp`，网页内嵌在 `main/apps/wallpaper_page.h`。
 
-- **转换在浏览器里做**，算法移植自 Nook 项目的「壁纸抖动调参台」（Nooklab `tmp/halftone-lab.html`）：cover 裁切（可缩放、平移）→ 亮度 → 黑白场 / Gamma → USM 锐化 → 暗部下限 / 高光保点 → 抖动。抖动有聚集网点、Bayer、Floyd–Steinberg、Atkinson、纯阈值，灰阶 2 / 4 / 8 / 16。预设：四阶网点（默认，Nook 的 gray4）、黑白网点、柔和网点、老 Mac 颗粒（Atkinson）、黑白颗粒（FS）、十六阶细腻（16 阶 FS）
+- **转换在浏览器里做**，支持以下壁纸处理步骤：cover 裁切（可缩放、平移）→ 亮度 → 黑白场 / Gamma → USM 锐化 → 暗部下限 / 高光保点 → 抖动。抖动有聚集网点、Bayer、Floyd–Steinberg、Atkinson、纯阈值，灰阶 2 / 4 / 8 / 16。预设：四阶网点（默认）、黑白网点、柔和网点、老 Mac 颗粒（Atkinson）、黑白颗粒（FS）、十六阶细腻（16 阶 FS）
 - **壁纸文件**：`/sdcard/.papers3/wall.g4`，540×720（锁屏顶上 240 留白不放壁纸）、每像素 4 位（0 黑 … 15 白，高 4 位是左边的像素），正好 194400 字节，浏览器算好原样传过来，设备不再处理。先写 `wall.part`，收完才改名。大小对不上的（如最早 540×960 的版本）当作没有壁纸
 - **接口**：`GET /api/wall`（现在的壁纸，没有时 404）、`POST /api/wall`（请求体就是那 194400 字节，大小不对回 400）、`POST /api/wall/delete`。和无线传书一样只在「壁纸」这页开着时有服务，没有密码
 - **上屏不走样**：Panel_EPD 在 quality 模式写灰度时自己还会叠一层 4×4 Bayer（`(v + b - 8) >> 4`），只有写 `v = 16L + 8` 时每一级 L 都原样落地，所以 `wallpaperDraw` 按这个值写 `grayscale_t`。锁屏整页用 quality 刷；顶上留白里只有黑白，时间每分钟用 epd_fast 局刷；滑块拖动时用 epd_fastest 局刷圆钮，作废退回时提示字是灰的，用 epd_text
