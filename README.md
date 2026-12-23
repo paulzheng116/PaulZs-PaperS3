@@ -24,7 +24,7 @@ M5Stack Paper S3（ESP32-S3，4.7" 墨水屏 540×960 竖屏）上的一套固�
 | 日历 | Mac「日历」里的日程（含 iCloud 等账户）。竖着拿：一天的时间轴（重叠的并排、全天日程在顶上、黑线是现在），左右划换一天；横过来或点「周」：本周七天，左右划看下周。一次同步本周一起 14 天 |
 | 提醒 | Mac「提醒事项」里 7 天内到期的（含逾期），按已逾期 / 今天 / 明天 / 之后几天分组，今天完成的列前 3 项；点一下打勾 / 取消，写回 Mac，失败自动退回。没有到期日的不显示 |
 | 天气 | 现在的温度 / 天气 / 最高最低、体感 / 湿度 / 风（风级）、未来 12 小时（图标、温度曲线、降水概率，日落后画月亮）、7 天预报（温度条，今天标出现在的温度）。数据按时间跳过已经过去的小时和天；右上角点一下立刻同步，开着页面每半小时自动同步 |
-| Token | 本机 Claude Code / Codex 的 token 用量（和 AI Passport 同一个接口）：今天 / 本周 / 本月三档切换，Claude Code 与 Codex 占比，5 小时额度窗口（剩余时间、几点重置，每分钟局刷倒计时），近 7 天柱状图；小服务有价格文件时显示估算费用。开着页面每 5 分钟自动同步 |
+| Token | 本机 Claude Code / Codex 的 token 用量：今天 / 本周 / 本月三档切换，Claude Code 与 Codex 占比，5 小时额度窗口（剩余时间、几点重置，每分钟局刷倒计时），近 7 天柱状图；小服务有价格文件时显示估算费用。开着页面每 5 分钟自动同步 |
 | 日签 | 大号日期 + 一句古文 + 宜忌；每天自动换，摇一摇或点底部换一签 |
 | 番茄钟 | 5–60 分钟；扣在桌上开始、翻起暂停，也能点按钮；离开这页照常计时，到点自动跳回 |
 | 数独 | 本机生成、保证唯一解，三档难度；冲突格标灰；进度掉电保存 |
@@ -35,12 +35,18 @@ M5Stack Paper S3（ESP32-S3，4.7" 墨水屏 540×960 竖屏）上的一套固�
 
 ## 联网：Mac 小服务
 
-Token、日历、提醒、天气、微信读书的数据来自 AI Passport 工程里的 Mac 小服务 `~/DEV/Hardware/ai-passport/tools/passport_bridge.py`（两块板子共用一个）。它每 3 秒往局域网广播 UDP 47821，设备听到广播就知道 Mac 的地址，不用填 IP。Paper S3 用的是带参数的多天接口：
+Token、日历、提醒、天气、微信读书的数据来自本仓库的 Mac 小服务，只用 Python 标准库：
+
+```bash
+python3 tools/passport_bridge.py --city 深圳
+```
+
+它每 3 秒往局域网广播 UDP 47821，设备听到广播就知道 Mac 的地址，不用填 IP；收不到广播时加 `--notify 设备MAC@设备IP`。用到的接口：
 
 - `GET /v1/cal?from=<本周一 0 点 epoch>&days=14`：多天日程，含全天日程
 - `GET /v1/remind?days=7`：7 天内到期的提醒（含逾期），带到期时间 `ts` 和是否有具体时刻 `tm`
 - `POST /v1/remind/done`：打勾 / 取消，写回「提醒事项」
-- `GET /v1/token`：今天 / 本周 / 本月用量、近 7 天、5 小时窗口（和 Passport 共用，没有参数）
+- `GET /v1/token`：今天 / 本周 / 本月用量、近 7 天、5 小时窗口（没有参数）
 - `GET /v1/weread`：微信读书本周阅读时长（按天）、在读的书和进度、每天一条划线
 - `GET /v1/weather?hours=12&days=7`：12 小时、7 天（含今天），带风、降水概率、今天日出日落（城市由小服务的 `--city` 决定）
 
@@ -49,6 +55,8 @@ Token、日历、提醒、天气、微信读书的数据来自 AI Passport 工�
 微信读书用官方的 Agent Skill 接口：在 Mac 上打开 https://weread.qq.com/r/weread-skills 扫码登录拿到 API Key，复制后在终端运行 `mkdir -p ~/.config/passport-bridge && pbpaste > ~/.config/passport-bridge/weread_key && chmod 600 ~/.config/passport-bridge/weread_key`（Key 不会显示在屏幕上），小服务每次拉数据时现读这个文件。
 
 同步结果另存一份在 SD 卡 `/sdcard/.papers3/cal.json`、`remind.json`、`weather.json`、`token.json`、`weread.json`，开机没联网也能先显示上次的。Wi-Fi 网络名和密码存在 NVS（键 `wifi`），找到的 Mac 小服务地址也存着（键 `bridge`），下次直接用，连不上再听广播。日历横屏要知道陀螺仪哪根轴是「竖屏朝上」：第一次在日历页竖着拿稳时记进 NVS（键 `imu_up`），记错了用 `kvdel:imu_up` 清掉重来。
+
+可选：装了 [Hardware Hub](https://github.com/paulzheng116/PaulZs-Hardware-Hub) 的话，把 `tools/hardware-hub/papers3.json` 复制到 `~/.config/hardware-hub/`，填上板子的 MAC，就能在菜单栏看状态。
 
 ## 无线传书
 
@@ -77,7 +85,7 @@ Token、日历、提醒、天气、微信读书的数据来自 AI Passport 工�
 
 ## 编译与烧录
 
-先激活 ESP-IDF 5.5.3。以下补丁仅需在全新克隆后应用一次。请在可信局域网使用[配套 Mac 服务](https://github.com/paulzheng116/PaulZs-AI-Passport-Launcher/blob/main/tools/passport_bridge.py)，接口允许读取日历和修改提醒。
+先激活 ESP-IDF 5.5.3。以下补丁仅需在全新克隆后应用一次。Mac 小服务（`tools/passport_bridge.py`）的接口允许读取日历和修改提醒，请只在可信局域网里用。
 
 ```bash
 git clone --recurse-submodules https://github.com/paulzheng116/PaulZs-PaperS3.git

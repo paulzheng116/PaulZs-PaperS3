@@ -1,6 +1,6 @@
 #!/bin/sh
 # 把阅读器的点阵字库 fonts/bookfont.bin 烧进 flash 的 font 分区（只有换字体 / 改字号时才需要再烧）。
-# 用法（先 source ~/DEV/Hardware/scripts/env.sh，并且 idf.py build 过）：
+# 用法（先激活 ESP-IDF，并且 idf.py build 过）：
 #   tools/flash_font.sh /dev/cu.usbmodemXXXX
 set -e
 cd "$(dirname "$0")/.."

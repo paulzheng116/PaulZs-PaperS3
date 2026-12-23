@@ -1,0 +1,26 @@
+{
+  "devices": [
+    {
+      "id": "papers3",
+      "name": "Paper S3",
+      "mac": "AA:BB:CC:DD:EE:FF",
+      "services": ["com.paulz.passport-bridge"]
+    }
+  ],
+  "services": [
+    {
+      "label": "com.paulz.passport-bridge",
+      "name": "Passport 小服务",
+      "port": 47822,
+      "log": "~/Library/Logs/passport-bridge.log",
+      "usage": {
+        "url": "http://127.0.0.1:47822/v1/token",
+        "value": "views.0.total",
+        "compact": true,
+        "format": "今天 {value} tokens",
+        "every": 60
+      },
+      "activity": {"start": "小服务已启动", "requests": true}
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 // 联网：Wi-Fi（在屏幕上选网络、输密码）、对时、找 Mac 小服务、HTTP 请求。
-// Mac 小服务就是 AI Passport 那个 tools/passport_bridge.py：每 3 秒往局域网广播 UDP 47821，
+// Mac 小服务就是 tools/passport_bridge.py：每 3 秒往局域网广播 UDP 47821，
 // 设备听到广播就知道 Mac 的地址，不用手填 IP。
 // 所有耗时操作（连 Wi-Fi、找 Mac、HTTP）都在后台任务里做，主循环只看状态，不会卡住触摸。
 #pragma once
